@@ -1,0 +1,135 @@
+id: tokugawa
+title: Tokugawa Shogunate
+subtitle: Japan, 1603–1868
+house: Tokugawa
+era: ce
+start_year: 1603
+end_year: 1868
+dynasties:
+  - id: tokugawa
+    name: Tokugawa
+    color: "#8C1C13"
+people:
+  - {id: ieyasu, name: Tokugawa Ieyasu, short_name: Ieyasu, name_native: 徳川家康, born: 1543, died: 1616, title: Shogun, generation: 0, gender: m, monogram: IE, role: ruler}
+  - {id: hidetada, name: Tokugawa Hidetada, short_name: Hidetada, name_native: 徳川秀忠, born: 1579, died: 1632, title: Shogun, generation: 1, gender: m, monogram: HI, role: ruler}
+  - {id: yoshinao, name: Yoshinao of Owari, short_name: Yoshinao, name_native: 徳川義直, born: 1601, died: 1650, title: Owari, generation: 1, gender: m, monogram: YO, role: kin}
+  - {id: yorinobu, name: Yorinobu of Kii, short_name: Yorinobu, name_native: 徳川頼宣, born: 1602, died: 1671, title: Kii, generation: 1, gender: m, monogram: YR, role: kin}
+  - {id: yorifusa, name: Yorifusa of Mito, short_name: Yorifusa, name_native: 徳川頼房, born: 1603, died: 1661, title: Mito, generation: 1, gender: m, monogram: YF, role: kin}
+  - {id: iemitsu, name: Tokugawa Iemitsu, short_name: Iemitsu, name_native: 徳川家光, born: 1604, died: 1651, title: Shogun, generation: 2, gender: m, monogram: IM, role: ruler}
+  - {id: ietsuna, name: Tokugawa Ietsuna, short_name: Ietsuna, name_native: 徳川家綱, born: 1641, died: 1680, title: Shogun, generation: 3, gender: m, monogram: IT, role: ruler}
+  - {id: tsunayoshi, name: Tokugawa Tsunayoshi, short_name: Tsunayoshi, name_native: 徳川綱吉, born: 1646, died: 1709, title: Shogun, generation: 3, gender: m, monogram: TS, role: ruler}
+  - {id: ienobu, name: Tokugawa Ienobu, short_name: Ienobu, name_native: 徳川家宣, born: 1662, died: 1712, title: Shogun, generation: 4, gender: m, monogram: IN, role: ruler}
+  - {id: ietsugu, name: Tokugawa Ietsugu, short_name: Ietsugu, name_native: 徳川家継, born: 1709, died: 1716, title: Shogun, generation: 5, gender: m, monogram: IG, role: ruler}
+  - {id: yoshimune, name: Tokugawa Yoshimune, short_name: Yoshimune, name_native: 徳川吉宗, born: 1684, died: 1751, title: Shogun, generation: 4, gender: m, monogram: YS, role: ruler}
+  - {id: ieshige, name: Tokugawa Ieshige, short_name: Ieshige, name_native: 徳川家重, born: 1712, died: 1761, title: Shogun, generation: 5, gender: m, monogram: IS, role: ruler}
+  - {id: ieharu, name: Tokugawa Ieharu, short_name: Ieharu, name_native: 徳川家治, born: 1737, died: 1786, title: Shogun, generation: 6, gender: m, monogram: IH, role: ruler}
+  - {id: ienari, name: Tokugawa Ienari, short_name: Ienari, name_native: 徳川家斉, born: 1773, died: 1841, title: Shogun, generation: 7, gender: m, monogram: IA, role: ruler}
+  - {id: ieyoshi, name: Tokugawa Ieyoshi, short_name: Ieyoshi, name_native: 徳川家慶, born: 1793, died: 1853, title: Shogun, generation: 8, gender: m, monogram: IY, role: ruler}
+  - {id: iesada, name: Tokugawa Iesada, short_name: Iesada, name_native: 徳川家定, born: 1824, died: 1858, title: Shogun, generation: 9, gender: m, monogram: ID, role: ruler}
+  - {id: iemochi, name: Tokugawa Iemochi, short_name: Iemochi, name_native: 徳川家茂, born: 1846, died: 1866, title: Shogun, generation: 10, gender: m, monogram: IC, role: ruler}
+  - {id: yoshinobu, name: Tokugawa Yoshinobu, short_name: Yoshinobu, name_native: 徳川慶喜, born: 1837, died: 1913, title: Last shogun, generation: 10, gender: m, monogram: YN, role: ruler}
+relations:
+  - {type: parent, from: ieyasu, to: hidetada}
+  - {type: parent, from: ieyasu, to: yoshinao}
+  - {type: parent, from: ieyasu, to: yorinobu}
+  - {type: parent, from: ieyasu, to: yorifusa}
+  - {type: parent, from: hidetada, to: iemitsu}
+  - {type: parent, from: iemitsu, to: ietsuna}
+  - {type: parent, from: iemitsu, to: tsunayoshi}
+  - {type: parent, from: yorinobu, to: yoshimune}
+  - {type: parent, from: tsunayoshi, to: ienobu}
+  - {type: adopted, from: tsunayoshi, to: ienobu, year: 1704}
+  - {type: parent, from: ienobu, to: ietsugu}
+  - {type: parent, from: yoshimune, to: ieshige}
+  - {type: parent, from: ieshige, to: ieharu}
+  - {type: parent, from: ieharu, to: ienari}
+  - {type: parent, from: ienari, to: ieyoshi}
+  - {type: parent, from: ieyoshi, to: iesada}
+  - {type: parent, from: yorifusa, to: yoshinobu}
+  - {type: adopted, from: iesada, to: iemochi, year: 1858}
+edges:
+  - {type: alliance, from: ieyasu, to: hidetada, year: 1605, label: "Retired shogun still rules"}
+  - {type: alliance, from: yoshinao, to: yorinobu, year: 1610, label: "Gosanke houses founded"}
+  - {type: rivalry, from: iemitsu, to: yorinobu, year: 1632, label: "Shogun and Kii"}
+  - {type: usurpation, from: yoshimune, to: ietsugu, year: 1716, label: "Kii branch takes Edo"}
+  - {type: rivalry, from: ienari, to: ieyoshi, year: 1837, label: "Late bakufu tension"}
+  - {type: usurpation, from: yoshinobu, to: iemochi, year: 1866, label: "Last succession"}
+successions:
+  - {ruler: ieyasu, start: 1603, end: 1605, title: Shogun, dynasty: tokugawa}
+  - {ruler: hidetada, start: 1605, end: 1623, title: Shogun, dynasty: tokugawa}
+  - {ruler: iemitsu, start: 1623, end: 1651, title: Shogun, dynasty: tokugawa}
+  - {ruler: ietsuna, start: 1651, end: 1680, title: Shogun, dynasty: tokugawa}
+  - {ruler: tsunayoshi, start: 1680, end: 1709, title: Shogun, dynasty: tokugawa}
+  - {ruler: ienobu, start: 1709, end: 1712, title: Shogun, dynasty: tokugawa}
+  - {ruler: ietsugu, start: 1713, end: 1716, title: Shogun, dynasty: tokugawa}
+  - {ruler: yoshimune, start: 1716, end: 1745, title: Shogun, dynasty: tokugawa}
+  - {ruler: ieshige, start: 1745, end: 1760, title: Shogun, dynasty: tokugawa}
+  - {ruler: ieharu, start: 1760, end: 1786, title: Shogun, dynasty: tokugawa}
+  - {ruler: ienari, start: 1787, end: 1837, title: Shogun, dynasty: tokugawa}
+  - {ruler: ieyoshi, start: 1837, end: 1853, title: Shogun, dynasty: tokugawa}
+  - {ruler: iesada, start: 1853, end: 1858, title: Shogun, dynasty: tokugawa}
+  - {ruler: iemochi, start: 1858, end: 1866, title: Shogun, dynasty: tokugawa}
+  - {ruler: yoshinobu, start: 1866, end: 1867, title: Shogun, dynasty: tokugawa}
+parallel:
+  - id: qing
+    name: Qing China
+    color: "#C4A35A"
+    rulers:
+      - {name: Wanli / Ming, start: 1603, end: 1620}
+      - {name: Tianqi / Chongzhen, start: 1620, end: 1644}
+      - {name: Shunzhi, start: 1644, end: 1661}
+      - {name: Kangxi, start: 1661, end: 1722}
+      - {name: Yongzheng, start: 1722, end: 1735}
+      - {name: Qianlong, start: 1735, end: 1796}
+      - {name: Jiaqing, start: 1796, end: 1820}
+      - {name: Daoguang, start: 1820, end: 1850}
+      - {name: Xianfeng, start: 1850, end: 1861}
+      - {name: Tongzhi, start: 1861, end: 1868}
+  - id: joseon
+    name: Joseon Korea
+    color: "#7A9E7E"
+    rulers:
+      - {name: Seonjo, start: 1603, end: 1608}
+      - {name: Gwanghaegun, start: 1608, end: 1623}
+      - {name: Injo, start: 1623, end: 1649}
+      - {name: Hyojong, start: 1649, end: 1659}
+      - {name: Hyeonjong, start: 1659, end: 1674}
+      - {name: Sukjong, start: 1674, end: 1720}
+      - {name: Gyeongjong, start: 1720, end: 1724}
+      - {name: Yeongjo, start: 1724, end: 1776}
+      - {name: Jeongjo, start: 1776, end: 1800}
+      - {name: Sunjo, start: 1800, end: 1834}
+      - {name: Heonjong, start: 1834, end: 1849}
+      - {name: Cheoljong, start: 1849, end: 1863}
+      - {name: Gojong, start: 1863, end: 1868}
+  - id: imperial
+    name: Imperial Court, Kyoto
+    color: "#4C6A92"
+    rulers:
+      - {name: Go-Yozei, start: 1586, end: 1611}
+      - {name: Go-Mizunoo, start: 1611, end: 1629}
+      - {name: Meisho, start: 1629, end: 1643}
+      - {name: Go-Komyo, start: 1643, end: 1654}
+      - {name: Go-Sai, start: 1655, end: 1663}
+      - {name: Reigen, start: 1663, end: 1687}
+      - {name: Higashiyama, start: 1687, end: 1709}
+      - {name: Nakamikado, start: 1709, end: 1735}
+      - {name: Sakuramachi, start: 1735, end: 1747}
+      - {name: Momozono, start: 1747, end: 1762}
+      - {name: Go-Sakuramachi, start: 1762, end: 1771}
+      - {name: Go-Momozono, start: 1771, end: 1779}
+      - {name: Kokaku, start: 1780, end: 1817}
+      - {name: Ninko, start: 1817, end: 1846}
+      - {name: Komei, start: 1846, end: 1867}
+      - {name: Meiji, start: 1867, end: 1868}
+events:
+  - {year: 1603, title: "Ieyasu named shogun", kind: accession, person: ieyasu}
+  - {year: 1605, title: "Hidetada succeeds; Ieyasu remains Ōgosho", kind: accession, person: hidetada}
+  - {year: 1615, title: "Fall of Osaka Castle", kind: event, person: ieyasu}
+  - {year: 1635, title: "Sakoku edicts under Iemitsu", kind: event, person: iemitsu}
+  - {year: 1709, title: "Tsunayoshi dies; Ienobu succeeds", kind: accession, person: ienobu}
+  - {year: 1716, title: "Yoshimune begins the Kyoho reforms", kind: accession, person: yoshimune}
+  - {year: 1787, title: "Ienari becomes shogun", kind: accession, person: ienari}
+  - {year: 1853, title: "Perry arrives; Ieyoshi dies", kind: event, person: ieyoshi}
+  - {year: 1867, title: "Yoshinobu restores power to the emperor", kind: event, person: yoshinobu}
+  - {year: 1868, title: "Meiji Restoration", kind: event, person: yoshinobu}

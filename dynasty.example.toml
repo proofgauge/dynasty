@@ -1,0 +1,10 @@
+preset = "tudors"
+mode = "split"
+theme = "dark-doc"
+aspect = "16:9"
+fps = 24
+duration = 12
+font_scale = 1.0
+grain = 0.10
+export_srt = false
+output = "tudors.mp4"

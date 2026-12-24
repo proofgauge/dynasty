@@ -1,0 +1,110 @@
+id: tudors
+title: House of Tudor
+subtitle: England, 1485–1603
+house: Tudor
+era: ce
+start_year: 1485
+end_year: 1603
+dynasties:
+  - id: tudors
+    name: Tudor
+    color: "#9B2335"
+people:
+  - {id: henry-vii, name: Henry VII, born: 1457, died: 1509, title: King of England, generation: 0, gender: m, monogram: H7, role: ruler}
+  - {id: elizabeth-york, name: Elizabeth of York, short_name: Elizabeth of York, born: 1466, died: 1503, title: Queen consort, generation: 0, gender: f, monogram: EY, role: consort}
+  - {id: arthur, name: Arthur, born: 1486, died: 1502, title: Prince of Wales, generation: 1, gender: m, monogram: AR, role: heir}
+  - {id: margaret, name: Margaret Tudor, short_name: Margaret, born: 1489, died: 1541, title: Queen of Scots, generation: 1, gender: f, monogram: MT, role: kin}
+  - {id: henry-viii, name: Henry VIII, born: 1491, died: 1547, title: King of England, generation: 1, gender: m, monogram: H8, role: ruler}
+  - {id: mary-tudor, name: Mary Tudor, short_name: Mary Tudor, born: 1496, died: 1533, title: Queen of France, generation: 1, gender: f, monogram: MY, role: kin}
+  - {id: catherine-aragon, name: Catherine of Aragon, short_name: Catherine A., born: 1485, died: 1536, title: Queen consort, generation: 1, gender: f, monogram: CA, role: consort}
+  - {id: anne-boleyn, name: Anne Boleyn, short_name: Anne Boleyn, born: 1501, died: 1536, title: Queen consort, generation: 1, gender: f, monogram: AB, role: consort}
+  - {id: jane-seymour, name: Jane Seymour, born: 1508, died: 1537, title: Queen consort, generation: 1, gender: f, monogram: JS, role: consort}
+  - {id: anne-cleves, name: Anne of Cleves, short_name: Anne of Cleves, born: 1515, died: 1557, title: Queen consort, generation: 1, gender: f, monogram: AC, role: consort}
+  - {id: catherine-howard, name: Catherine Howard, short_name: C. Howard, born: 1523, died: 1542, title: Queen consort, generation: 1, gender: f, monogram: CH, role: consort}
+  - {id: catherine-parr, name: Catherine Parr, short_name: C. Parr, born: 1512, died: 1548, title: Queen consort, generation: 1, gender: f, monogram: CP, role: consort}
+  - {id: mary-i, name: Mary I, born: 1516, died: 1558, title: Queen of England, generation: 2, gender: f, monogram: M1, role: ruler}
+  - {id: elizabeth-i, name: Elizabeth I, born: 1533, died: 1603, title: Queen of England, generation: 2, gender: f, monogram: E1, role: ruler}
+  - {id: edward-vi, name: Edward VI, born: 1537, died: 1553, title: King of England, generation: 2, gender: m, monogram: E6, role: ruler}
+  - {id: jane-grey, name: Lady Jane Grey, short_name: Jane Grey, born: 1537, died: 1554, title: Disputed queen, generation: 2, gender: f, monogram: JG, role: kin}
+  - {id: mary-qs, name: Mary, Queen of Scots, short_name: Mary Stuart, born: 1542, died: 1587, title: Queen of Scots, generation: 2, gender: f, monogram: MQ, role: kin}
+  - {id: philip-ii, name: Philip II of Spain, short_name: Philip II, born: 1527, died: 1598, title: King of Spain, generation: 2, gender: m, monogram: P2, role: consort}
+  - {id: james-vi, name: James VI and I, short_name: James VI, born: 1566, died: 1625, title: King of Scots, generation: 3, gender: m, monogram: J6, role: heir}
+relations:
+  - {type: spouse, from: henry-vii, to: elizabeth-york, year: 1486}
+  - {type: parent, from: henry-vii, to: arthur}
+  - {type: parent, from: henry-vii, to: margaret}
+  - {type: parent, from: henry-vii, to: henry-viii}
+  - {type: parent, from: henry-vii, to: mary-tudor}
+  - {type: parent, from: elizabeth-york, to: arthur}
+  - {type: parent, from: elizabeth-york, to: margaret}
+  - {type: parent, from: elizabeth-york, to: henry-viii}
+  - {type: parent, from: elizabeth-york, to: mary-tudor}
+  - {type: spouse, from: arthur, to: catherine-aragon, year: 1501}
+  - {type: spouse, from: henry-viii, to: catherine-aragon, year: 1509}
+  - {type: spouse, from: henry-viii, to: anne-boleyn, year: 1533}
+  - {type: spouse, from: henry-viii, to: jane-seymour, year: 1536}
+  - {type: spouse, from: henry-viii, to: anne-cleves, year: 1540}
+  - {type: spouse, from: henry-viii, to: catherine-howard, year: 1540}
+  - {type: spouse, from: henry-viii, to: catherine-parr, year: 1543}
+  - {type: parent, from: henry-viii, to: mary-i}
+  - {type: parent, from: catherine-aragon, to: mary-i}
+  - {type: parent, from: henry-viii, to: elizabeth-i}
+  - {type: parent, from: anne-boleyn, to: elizabeth-i}
+  - {type: parent, from: henry-viii, to: edward-vi}
+  - {type: parent, from: jane-seymour, to: edward-vi}
+  - {type: parent, from: margaret, to: mary-qs}
+  - {type: parent, from: mary-qs, to: james-vi}
+  - {type: spouse, from: mary-i, to: philip-ii, year: 1554}
+edges:
+  - {type: marriage, from: henry-vii, to: elizabeth-york, year: 1486, label: "Union of Lancaster and York"}
+  - {type: alliance, from: arthur, to: catherine-aragon, year: 1501, label: "Anglo-Spanish match"}
+  - {type: alliance, from: mary-i, to: philip-ii, year: 1554, label: "Spanish marriage"}
+  - {type: rivalry, from: mary-i, to: elizabeth-i, year: 1554, label: "Religious succession"}
+  - {type: usurpation, from: jane-grey, to: mary-i, year: 1553, label: "Nine days' queen"}
+  - {type: rivalry, from: elizabeth-i, to: mary-qs, year: 1568, label: "Rival queens"}
+  - {type: alliance, from: elizabeth-i, to: james-vi, year: 1603, label: "Union of the Crowns"}
+successions:
+  - {ruler: henry-vii, start: 1485, end: 1509, title: King, dynasty: tudors}
+  - {ruler: henry-viii, start: 1509, end: 1547, title: King, dynasty: tudors}
+  - {ruler: edward-vi, start: 1547, end: 1553, title: King, dynasty: tudors}
+  - {ruler: jane-grey, start: 1553, end: 1553, title: Disputed, dynasty: tudors}
+  - {ruler: mary-i, start: 1553, end: 1558, title: Queen, dynasty: tudors}
+  - {ruler: elizabeth-i, start: 1558, end: 1603, title: Queen, dynasty: tudors}
+parallel:
+  - id: valois
+    name: Valois France
+    color: "#4C6A92"
+    rulers:
+      - {name: Charles VIII, start: 1483, end: 1498}
+      - {name: Louis XII, start: 1498, end: 1515}
+      - {name: Francis I, start: 1515, end: 1547}
+      - {name: Henry II, start: 1547, end: 1559}
+      - {name: Francis II, start: 1559, end: 1560}
+      - {name: Charles IX, start: 1560, end: 1574}
+      - {name: Henry III, start: 1574, end: 1589}
+  - id: habsburg
+    name: Habsburg Spain
+    color: "#C4A35A"
+    rulers:
+      - {name: Ferdinand & Isabella, start: 1479, end: 1516}
+      - {name: Charles V, start: 1516, end: 1556}
+      - {name: Philip II, start: 1556, end: 1598}
+      - {name: Philip III, start: 1598, end: 1603}
+  - id: stewart
+    name: Stewart Scotland
+    color: "#7A9E7E"
+    rulers:
+      - {name: James IV, start: 1488, end: 1513}
+      - {name: James V, start: 1513, end: 1542}
+      - {name: Mary, Queen of Scots, start: 1542, end: 1567}
+      - {name: James VI, start: 1567, end: 1603}
+events:
+  - {year: 1485, title: "Henry Tudor wins at Bosworth", kind: accession, person: henry-vii}
+  - {year: 1486, title: "Marriage of Henry VII and Elizabeth of York", kind: marriage, person: henry-vii}
+  - {year: 1509, title: "Henry VIII succeeds", kind: accession, person: henry-viii}
+  - {year: 1533, title: "Elizabeth born; Anne Boleyn crowned", kind: birth, person: elizabeth-i}
+  - {year: 1547, title: "Edward VI succeeds", kind: accession, person: edward-vi}
+  - {year: 1553, title: "Jane Grey proclaimed; Mary takes the throne", kind: usurpation, person: mary-i}
+  - {year: 1558, title: "Elizabeth I succeeds Mary", kind: accession, person: elizabeth-i}
+  - {year: 1587, title: "Execution of Mary, Queen of Scots", kind: death, person: mary-qs}
+  - {year: 1603, title: "Death of Elizabeth; James VI succeeds", kind: accession, person: james-vi}

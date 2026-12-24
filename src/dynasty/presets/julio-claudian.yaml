@@ -1,0 +1,116 @@
+id: julio-claudian
+title: Julio-Claudian Dynasty
+subtitle: Rome, 27 BC – AD 68
+house: Domus Caesarum
+era: bce
+start_year: -27
+end_year: 68
+dynasties:
+  - id: julio-claudian
+    name: Julio-Claudian
+    color: "#B23A48"
+people:
+  - {id: augustus, name: Augustus, born: -63, died: 14, title: Princeps, generation: 0, gender: m, monogram: AV, role: ruler}
+  - {id: livia, name: Livia Drusilla, short_name: Livia, born: -58, died: 29, title: Augusta, generation: 0, gender: f, monogram: LD, role: consort}
+  - {id: scribonia, name: Scribonia, born: -70, died: 16, title: Wife of Augustus, generation: 0, gender: f, monogram: SC, role: consort}
+  - {id: agrippa, name: Marcus Agrippa, short_name: Agrippa, born: -63, died: -12, title: Consul, generation: 0, gender: m, monogram: MA, role: kin}
+  - {id: julia-elder, name: Julia the Elder, short_name: Julia, born: -39, died: 14, title: Daughter of Augustus, generation: 1, gender: f, monogram: JE, role: kin}
+  - {id: tiberius, name: Tiberius, born: -42, died: 37, title: Emperor, generation: 1, gender: m, monogram: TI, role: ruler}
+  - {id: drusus-elder, name: Drusus the Elder, short_name: Drusus, born: -38, died: -9, title: General, generation: 1, gender: m, monogram: DE, role: kin}
+  - {id: antonia, name: Antonia Minor, short_name: Antonia, born: -36, died: 37, title: Augusta, generation: 1, gender: f, monogram: AM, role: consort}
+  - {id: vipsania, name: Vipsania, born: -36, died: 20, title: Wife of Tiberius, generation: 1, gender: f, monogram: VP, role: consort}
+  - {id: gaius-caesar, name: Gaius Caesar, short_name: Gaius, born: -20, died: 4, title: Heir, generation: 2, gender: m, monogram: GC, role: heir}
+  - {id: lucius-caesar, name: Lucius Caesar, short_name: Lucius, born: -17, died: 2, title: Heir, generation: 2, gender: m, monogram: LC, role: heir}
+  - {id: agrippina-elder, name: Agrippina the Elder, short_name: Agrippina I, born: -14, died: 33, title: Princess, generation: 2, gender: f, monogram: AE, role: kin}
+  - {id: germanicus, name: Germanicus, born: -15, died: 19, title: Heir, generation: 2, gender: m, monogram: GE, role: heir}
+  - {id: claudius, name: Claudius, born: -10, died: 54, title: Emperor, generation: 2, gender: m, monogram: CL, role: ruler}
+  - {id: caligula, name: Caligula, born: 12, died: 41, title: Emperor, generation: 3, gender: m, monogram: CA, role: ruler}
+  - {id: agrippina-younger, name: Agrippina the Younger, short_name: Agrippina II, born: 15, died: 59, title: Augusta, generation: 3, gender: f, monogram: AY, role: kin}
+  - {id: messalina, name: Messalina, born: 20, died: 48, title: Empress, generation: 3, gender: f, monogram: ME, role: consort}
+  - {id: nero, name: Nero, born: 37, died: 68, title: Emperor, generation: 4, gender: m, monogram: NE, role: ruler}
+  - {id: britannicus, name: Britannicus, born: 41, died: 55, title: Prince, generation: 4, gender: m, monogram: BR, role: heir}
+  - {id: octavia, name: Claudia Octavia, short_name: Octavia, born: 39, died: 62, title: Empress, generation: 4, gender: f, monogram: OC, role: kin}
+relations:
+  - {type: spouse, from: augustus, to: scribonia, year: -40}
+  - {type: spouse, from: augustus, to: livia, year: -37}
+  - {type: parent, from: augustus, to: julia-elder}
+  - {type: parent, from: scribonia, to: julia-elder}
+  - {type: parent, from: livia, to: tiberius}
+  - {type: parent, from: livia, to: drusus-elder}
+  - {type: spouse, from: agrippa, to: julia-elder, year: -21}
+  - {type: parent, from: agrippa, to: gaius-caesar}
+  - {type: parent, from: agrippa, to: lucius-caesar}
+  - {type: parent, from: agrippa, to: agrippina-elder}
+  - {type: parent, from: julia-elder, to: gaius-caesar}
+  - {type: parent, from: julia-elder, to: lucius-caesar}
+  - {type: parent, from: julia-elder, to: agrippina-elder}
+  - {type: spouse, from: tiberius, to: vipsania, year: -19}
+  - {type: spouse, from: tiberius, to: julia-elder, year: -11}
+  - {type: spouse, from: drusus-elder, to: antonia, year: -16}
+  - {type: parent, from: drusus-elder, to: germanicus}
+  - {type: parent, from: drusus-elder, to: claudius}
+  - {type: parent, from: antonia, to: germanicus}
+  - {type: parent, from: antonia, to: claudius}
+  - {type: spouse, from: germanicus, to: agrippina-elder, year: 5}
+  - {type: parent, from: germanicus, to: caligula}
+  - {type: parent, from: germanicus, to: agrippina-younger}
+  - {type: parent, from: agrippina-elder, to: caligula}
+  - {type: parent, from: agrippina-elder, to: agrippina-younger}
+  - {type: spouse, from: claudius, to: messalina, year: 38}
+  - {type: spouse, from: claudius, to: agrippina-younger, year: 49}
+  - {type: parent, from: claudius, to: britannicus}
+  - {type: parent, from: claudius, to: octavia}
+  - {type: parent, from: messalina, to: britannicus}
+  - {type: parent, from: messalina, to: octavia}
+  - {type: parent, from: agrippina-younger, to: nero}
+  - {type: spouse, from: nero, to: octavia, year: 53}
+  - {type: adopted, from: augustus, to: tiberius, year: 4}
+  - {type: adopted, from: claudius, to: nero, year: 50}
+edges:
+  - {type: marriage, from: augustus, to: livia, year: -37, label: "Julian–Claudian union"}
+  - {type: alliance, from: augustus, to: agrippa, year: -21, label: "Agrippa marriage compact"}
+  - {type: rivalry, from: agrippina-elder, to: tiberius, year: 29, label: "House of Germanicus"}
+  - {type: usurpation, from: caligula, to: tiberius, year: 37, label: "Praetorian accession"}
+  - {type: rivalry, from: messalina, to: britannicus, year: 48, label: "Messalina conspiracy"}
+  - {type: usurpation, from: agrippina-younger, to: britannicus, year: 50, label: "Nero adopted"}
+  - {type: rivalry, from: nero, to: britannicus, year: 55, label: "Britannicus removed"}
+successions:
+  - {ruler: augustus, start: -27, end: 14, title: Princeps, dynasty: julio-claudian}
+  - {ruler: tiberius, start: 14, end: 37, title: Emperor, dynasty: julio-claudian}
+  - {ruler: caligula, start: 37, end: 41, title: Emperor, dynasty: julio-claudian}
+  - {ruler: claudius, start: 41, end: 54, title: Emperor, dynasty: julio-claudian}
+  - {ruler: nero, start: 54, end: 68, title: Emperor, dynasty: julio-claudian}
+parallel:
+  - id: parthia
+    name: Parthian Empire
+    color: "#C4A35A"
+    rulers:
+      - {name: Phraates IV, start: -37, end: 2}
+      - {name: Phraates V, start: 2, end: 4}
+      - {name: Orodes III, start: 6, end: 8}
+      - {name: Vonones I, start: 8, end: 12}
+      - {name: Artabanus II, start: 12, end: 38}
+      - {name: Vardanes I, start: 40, end: 46}
+      - {name: Gotarzes II, start: 43, end: 51}
+      - {name: Vonones II, start: 51, end: 51}
+      - {name: Vologases I, start: 51, end: 68}
+  - id: judea
+    name: Herodian Judea
+    color: "#7A9E7E"
+    rulers:
+      - {name: Herod the Great, start: -37, end: -4}
+      - {name: Herod Archelaus, start: -4, end: 6}
+      - {name: Roman prefects, start: 6, end: 41}
+      - {name: Herod Agrippa I, start: 41, end: 44}
+      - {name: Roman procurators, start: 44, end: 66}
+      - {name: Jewish revolt, start: 66, end: 68}
+events:
+  - {year: -27, title: "Octavian receives the name Augustus", kind: accession, person: augustus}
+  - {year: -12, title: "Death of Agrippa", kind: death, person: agrippa}
+  - {year: 4, title: "Tiberius adopted by Augustus", kind: adoption, person: tiberius}
+  - {year: 14, title: "Tiberius succeeds Augustus", kind: accession, person: tiberius}
+  - {year: 19, title: "Death of Germanicus", kind: death, person: germanicus}
+  - {year: 37, title: "Caligula succeeds Tiberius", kind: accession, person: caligula}
+  - {year: 41, title: "Claudius proclaimed by the Praetorians", kind: accession, person: claudius}
+  - {year: 54, title: "Nero succeeds Claudius", kind: accession, person: nero}
+  - {year: 68, title: "Death of Nero; the dynasty ends", kind: death, person: nero}
