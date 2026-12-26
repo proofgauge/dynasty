@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from dynasty._output import staged_output
 from dynasty.config import RenderConfig
 from dynasty.models import DynastyDoc
 from dynasty.render import render_frame, render_poster
@@ -29,17 +30,17 @@ def ffmpeg_bin() -> str:
 
 
 def write_png(image: Image.Image, path: str | Path) -> Path:
-    out = Path(path)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    image.save(out, format="PNG", optimize=True)
-    return out
+    final = Path(path)
+    with staged_output(final) as out:
+        image.save(out, format="PNG", optimize=True)
+        return final
 
 
 def write_svg(doc: DynastyDoc, cfg: RenderConfig, path: str | Path) -> Path:
-    out = Path(path)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(render_svg(doc, cfg), encoding="utf-8")
-    return out
+    final = Path(path)
+    with staged_output(final) as out:
+        out.write_text(render_svg(doc, cfg), encoding="utf-8")
+        return final
 
 
 def write_srt(doc: DynastyDoc, cfg: RenderConfig, path: str | Path) -> Path:
@@ -79,7 +80,8 @@ def write_srt(doc: DynastyDoc, cfg: RenderConfig, path: str | Path) -> Path:
     lines: list[str] = []
     for i, (t0, t1, text) in enumerate(cues, start=1):
         lines += [str(i), f"{stamp(t0)} --> {stamp(t1)}", text, ""]
-    out.write_text("\n".join(lines), encoding="utf-8")
+    with staged_output(out, allow_empty=True) as stage:
+        stage.write_text("\n".join(lines), encoding="utf-8")
     return out
 
 
@@ -115,111 +117,111 @@ def iter_frames(doc: DynastyDoc, cfg: RenderConfig):
 
 
 def export_mp4(doc: DynastyDoc, cfg: RenderConfig, path: str | Path) -> Path:
-    out = Path(path)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    ffmpeg = ffmpeg_bin()
-    width, height = cfg.frame_size()
-    with tempfile.TemporaryDirectory(prefix="dynasty-") as tmp:
-        tmp_path = Path(tmp)
-        audio_path: Path | None = None
-        if cfg.audio:
-            if cfg.audio in {"synth", "bed", "1", "true"}:
-                audio_path = synthesize_bed(tmp_path / "bed.wav", cfg.duration)
-            else:
-                src = Path(cfg.audio)
-                if not src.is_file():
-                    raise ExportError(f"audio file not found: {src}")
-                audio_path = src
-        cmd = [
-            ffmpeg,
-            "-y",
-            "-f",
-            "rawvideo",
-            "-pix_fmt",
-            "rgb24",
-            "-s",
-            f"{width}x{height}",
-            "-r",
-            str(cfg.fps),
-            "-i",
-            "-",
-        ]
-        if audio_path:
-            cmd += ["-i", str(audio_path), "-shortest"]
-        cmd += [
-            "-c:v",
-            "libx264",
-            "-pix_fmt",
-            "yuv420p",
-            "-crf",
-            "18",
-            "-preset",
-            "medium",
-            "-movflags",
-            "+faststart",
-        ]
-        if audio_path:
-            cmd += ["-c:a", "aac", "-b:a", "160k"]
-        cmd.append(str(out))
-        proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
-        assert proc.stdin is not None
-        try:
-            for frame in iter_frames(doc, cfg):
-                proc.stdin.write(frame.convert("RGB").tobytes())
-        finally:
-            proc.stdin.close()
-        stderr = proc.stderr.read().decode("utf-8", errors="replace") if proc.stderr else ""
-        code = proc.wait()
-        if code != 0:
-            raise ExportError(stderr.strip() or "ffmpeg mp4 export failed")
-    if cfg.export_srt:
-        write_srt(doc, cfg, out.with_suffix(".srt"))
-    return out
+    final = Path(path)
+    with staged_output(final) as out:
+        ffmpeg = ffmpeg_bin()
+        width, height = cfg.frame_size()
+        with tempfile.TemporaryDirectory(prefix="dynasty-") as tmp:
+            tmp_path = Path(tmp)
+            audio_path: Path | None = None
+            if cfg.audio:
+                if cfg.audio in {"synth", "bed", "1", "true"}:
+                    audio_path = synthesize_bed(tmp_path / "bed.wav", cfg.duration)
+                else:
+                    src = Path(cfg.audio)
+                    if not src.is_file():
+                        raise ExportError(f"audio file not found: {src}")
+                    audio_path = src
+            cmd = [
+                ffmpeg,
+                "-y",
+                "-f",
+                "rawvideo",
+                "-pix_fmt",
+                "rgb24",
+                "-s",
+                f"{width}x{height}",
+                "-r",
+                str(cfg.fps),
+                "-i",
+                "-",
+            ]
+            if audio_path:
+                cmd += ["-i", str(audio_path), "-shortest"]
+            cmd += [
+                "-c:v",
+                "libx264",
+                "-pix_fmt",
+                "yuv420p",
+                "-crf",
+                "18",
+                "-preset",
+                "medium",
+                "-movflags",
+                "+faststart",
+            ]
+            if audio_path:
+                cmd += ["-c:a", "aac", "-b:a", "160k"]
+            cmd.append(str(out))
+            proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
+            assert proc.stdin is not None
+            try:
+                for frame in iter_frames(doc, cfg):
+                    proc.stdin.write(frame.convert("RGB").tobytes())
+            finally:
+                proc.stdin.close()
+            stderr = proc.stderr.read().decode("utf-8", errors="replace") if proc.stderr else ""
+            code = proc.wait()
+            if code != 0:
+                raise ExportError(stderr.strip() or "ffmpeg mp4 export failed")
+        if cfg.export_srt:
+            write_srt(doc, cfg, out.with_suffix(".srt"))
+        return final
 
 
 def export_gif(doc: DynastyDoc, cfg: RenderConfig, path: str | Path) -> Path:
-    out = Path(path)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    ffmpeg = ffmpeg_bin()
-    width, height = cfg.frame_size()
-    with tempfile.TemporaryDirectory(prefix="dynasty-gif-") as tmp:
-        tmp_path = Path(tmp)
-        palette = tmp_path / "palette.png"
-        raw_pattern = tmp_path / "frame-%04d.png"
-        for i, frame in enumerate(iter_frames(doc, cfg)):
-            frame.save(tmp_path / f"frame-{i:04d}.png")
-        _run(
-            [
-                ffmpeg,
-                "-y",
-                "-framerate",
-                str(cfg.fps),
-                "-i",
-                str(raw_pattern),
-                "-vf",
-                "palettegen=stats_mode=diff",
-                str(palette),
-            ]
-        )
-        _run(
-            [
-                ffmpeg,
-                "-y",
-                "-framerate",
-                str(cfg.fps),
-                "-i",
-                str(raw_pattern),
-                "-i",
-                str(palette),
-                "-lavfi",
-                "paletteuse=dither=bayer:bayer_scale=5",
-                str(out),
-            ]
-        )
-        _ = (width, height)
-    if cfg.export_srt:
-        write_srt(doc, cfg, out.with_suffix(".srt"))
-    return out
+    final = Path(path)
+    with staged_output(final) as out:
+        ffmpeg = ffmpeg_bin()
+        width, height = cfg.frame_size()
+        with tempfile.TemporaryDirectory(prefix="dynasty-gif-") as tmp:
+            tmp_path = Path(tmp)
+            palette = tmp_path / "palette.png"
+            raw_pattern = tmp_path / "frame-%04d.png"
+            for i, frame in enumerate(iter_frames(doc, cfg)):
+                frame.save(tmp_path / f"frame-{i:04d}.png")
+            _run(
+                [
+                    ffmpeg,
+                    "-y",
+                    "-framerate",
+                    str(cfg.fps),
+                    "-i",
+                    str(raw_pattern),
+                    "-vf",
+                    "palettegen=stats_mode=diff",
+                    str(palette),
+                ]
+            )
+            _run(
+                [
+                    ffmpeg,
+                    "-y",
+                    "-framerate",
+                    str(cfg.fps),
+                    "-i",
+                    str(raw_pattern),
+                    "-i",
+                    str(palette),
+                    "-lavfi",
+                    "paletteuse=dither=bayer:bayer_scale=5",
+                    str(out),
+                ]
+            )
+            _ = (width, height)
+        if cfg.export_srt:
+            write_srt(doc, cfg, out.with_suffix(".srt"))
+        return final
 
 
 def export_animation(doc: DynastyDoc, cfg: RenderConfig) -> Path:

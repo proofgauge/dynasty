@@ -119,3 +119,11 @@ python scripts/build_docs.py
 ## License
 
 MIT © proofgauge
+
+## Replacing an existing export
+
+For family tree PNG, SVG, SRT and movie files, choose a regular file in a writable directory with enough room for a new copy. The exporter prepares the replacement beside the destination. It only replaces the previous file after a successful write and a nonempty result. An intentionally empty SRT is permitted. Symlinks and directory destinations are rejected for these file outputs. A nonempty file can still contain invalid media.
+
+When a movie requests an SRT, both files are prepared together. A failed movie rename restores the prior subtitle or removes a newly created one. The two renames are separate, so a power loss or simultaneous writer can still leave mismatched files.
+
+Covered entry points include `write_png`, `write_svg`, `write_srt`, `export_mp4`, `export_gif`. Run `python -m pytest -q tests/test_output_commit.py` to exercise interrupted and successful writes.
