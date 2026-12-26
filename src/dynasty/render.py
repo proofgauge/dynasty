@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import zlib
 from functools import lru_cache
 
 import numpy as np
@@ -20,6 +21,12 @@ from dynasty.layout import (
 )
 from dynasty.models import DynastyDoc, Person
 from dynasty.themes import Theme, get_theme
+
+
+def _pixel_box(x0: float, y0: float, x1: float, y1: float) -> tuple[int, int, int, int]:
+    # Pillow 10 can invert the one-pixel strip between the rounded caps
+    # when its extent is fractional. Round only at the raster boundary.
+    return round(x0), round(y0), round(x1), round(y1)
 
 
 def ease_in_out(t: float) -> float:
@@ -75,10 +82,12 @@ def regions(
 @lru_cache(maxsize=16)
 def _background(width: int, height: int, theme_id: str, grain: float) -> Image.Image:
     theme = get_theme(theme_id)
-    rng = np.random.default_rng(abs(hash((theme_id, width, height))) % (2**32))
-    yy, xx = np.mgrid[0:height, 0:width]
-    nx = xx / max(1, width - 1)
-    ny = yy / max(1, height - 1)
+    # Python randomizes string hashes between processes. A stable seed
+    # keeps separately rendered clips on the same background texture.
+    seed = zlib.crc32(f"{theme_id}/{width}/{height}".encode())
+    rng = np.random.default_rng(seed)
+    nx = np.arange(width)[None, :] / max(1, width - 1)
+    ny = np.arange(height)[:, None] / max(1, height - 1)
     vignette = 0.72 + 0.28 * (1 - ((nx - 0.5) ** 2 + (ny - 0.5) ** 2) * 1.6)
     vignette = np.clip(vignette, 0.45, 1.0)
     base = np.zeros((height, width, 3), dtype=np.float32)
@@ -378,15 +387,16 @@ def _draw_timeline(
     small = load_font(int(11 * font_scale), serif=False)
     for i, lane in enumerate(timeline.lanes):
         ly0 = y0 + i * lane_h
-        ly1 = ly0 + lane_h - 6
+        padding_scale = min(1.0, lane_h / 32.0)
+        ly1 = ly0 + lane_h - 6 * padding_scale
         draw.rounded_rectangle(
-            (x0, ly0, x1, ly1),
+            _pixel_box(x0, ly0, x1, ly1),
             radius=6,
             fill=_rgba(theme.panel, 150),
         )
         draw.text((x0 + 8, ly0 + 4), lane, font=label_font, fill=_rgba(theme.gold, 230))
         bar_top = ly0 + lane_h * 0.38
-        bar_bot = ly1 - 8
+        bar_bot = ly1 - 8 * padding_scale
         for bar in timeline.bars:
             if bar.lane != i:
                 continue
@@ -408,7 +418,7 @@ def _draw_timeline(
             )
             alpha = 245 if active else 200
             draw.rounded_rectangle(
-                (bx0, bar_top, max(bx0 + 3, bx1), bar_bot),
+                _pixel_box(bx0, bar_top, max(bx0 + 3, bx1), bar_bot),
                 radius=3,
                 fill=_rgba(color, alpha),
             )
@@ -483,11 +493,15 @@ def _draw_scrubber(
     draw = ImageDraw.Draw(overlay, "RGBA")
     x0, y0, x1, y1 = bounds
     mid = (y0 + y1) / 2
-    draw.rounded_rectangle((x0, mid - 4, x1, mid + 4), radius=4, fill=_rgba(theme.panel, 200))
+    draw.rounded_rectangle(
+        _pixel_box(x0, mid - 4, x1, mid + 4), radius=4, fill=_rgba(theme.panel, 200)
+    )
     span = max(1, doc.end_year - doc.start_year)
     t = (year - doc.start_year) / span
     px = x0 + (x1 - x0) * min(1.0, max(0.0, t))
-    draw.rounded_rectangle((x0, mid - 4, px, mid + 4), radius=4, fill=_rgba(theme.scrubber, 230))
+    draw.rounded_rectangle(
+        _pixel_box(x0, mid - 4, px, mid + 4), radius=4, fill=_rgba(theme.scrubber, 230)
+    )
     r = 9
     draw.ellipse((px - r, mid - r, px + r, mid + r), fill=_rgba(theme.gold, 255))
     tick_font = load_font(int(12 * font_scale), serif=False)

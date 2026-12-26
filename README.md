@@ -133,3 +133,7 @@ Covered entry points include `write_png`, `write_svg`, `write_srt`, `export_mp4`
 MP4 writers check frame dimensions and counts before publishing the output. A rendering exception or keyboard interrupt stops the encoder and leaves any existing export in place. Diagnostics go to a temporary file while frames are sent, so a full error pipe cannot block the render. Only the final 2 KiB are included in encoder errors. Allow space on the temporary volume for logs.
 
 The video timeline controls the MP4 length. Short audio is padded with silence. Only the first audio stream is used, even if the input includes cover art or video.
+
+## Rendering small details
+
+Each theme and frame size uses a stable background seed. Separate Python processes now agree on the grain with the same settings, fonts and dependency versions. Short intervals snap to integer pixels when drawn, and compact timeline lanes scale their padding to avoid inverted bars.
