@@ -137,3 +137,16 @@ The video timeline controls the MP4 length. Short audio is padded with silence. 
 ## Rendering small details
 
 Each theme and frame size uses a stable background seed. Separate Python processes now agree on the grain with the same settings, fonts and dependency versions. Short intervals snap to integer pixels when drawn, and compact timeline lanes scale their padding to avoid inverted bars.
+
+### Encoder time limit
+
+The streaming FFmpeg writer allows 300 seconds for each frame write and
+another 300 seconds for the final flush and encoder exit. Rendering time
+between writes does not consume this allowance. If the encoder stops reading
+or fails to exit in time, the writer stops it and preserves the previous
+output. The error identifies the frame or finalization step.
+
+Set `DYNASTY_ENCODER_TIMEOUT` to a positive number of seconds up to 86400
+before starting the process to change this limit. Slow storage and long
+finalization steps may need a larger allowance. This setting applies to
+the streaming writer only.
