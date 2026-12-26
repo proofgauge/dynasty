@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from dynasty._encoder import frame_pipe
 from dynasty._output import staged_output
 from dynasty.config import RenderConfig
 from dynasty.models import DynastyDoc
@@ -108,8 +109,12 @@ def _run(cmd: list[str]) -> None:
         raise ExportError(proc.stderr.strip() or "ffmpeg failed")
 
 
+def _frame_count(cfg: RenderConfig) -> int:
+    return max(1, int(round(cfg.duration * cfg.fps)))
+
+
 def iter_frames(doc: DynastyDoc, cfg: RenderConfig):
-    total = max(1, int(round(cfg.duration * cfg.fps)))
+    total = _frame_count(cfg)
     size = cfg.frame_size()
     for i in range(total):
         progress = 0.0 if total == 1 else i / (total - 1)
@@ -147,7 +152,8 @@ def export_mp4(doc: DynastyDoc, cfg: RenderConfig, path: str | Path) -> Path:
                 "-",
             ]
             if audio_path:
-                cmd += ["-i", str(audio_path), "-shortest"]
+                cmd += ["-i", str(audio_path), "-map", "0:v:0", "-map", "1:a:0"]
+                cmd += ["-af", "apad", "-shortest"]
             cmd += [
                 "-c:v",
                 "libx264",
@@ -163,17 +169,11 @@ def export_mp4(doc: DynastyDoc, cfg: RenderConfig, path: str | Path) -> Path:
             if audio_path:
                 cmd += ["-c:a", "aac", "-b:a", "160k"]
             cmd.append(str(out))
-            proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
-            assert proc.stdin is not None
-            try:
+            with frame_pipe(
+                cmd, (width, height), "RGB", _frame_count(cfg), error=ExportError
+            ) as send:
                 for frame in iter_frames(doc, cfg):
-                    proc.stdin.write(frame.convert("RGB").tobytes())
-            finally:
-                proc.stdin.close()
-            stderr = proc.stderr.read().decode("utf-8", errors="replace") if proc.stderr else ""
-            code = proc.wait()
-            if code != 0:
-                raise ExportError(stderr.strip() or "ffmpeg mp4 export failed")
+                    send(frame)
         if cfg.export_srt:
             write_srt(doc, cfg, out.with_suffix(".srt"))
         return final

@@ -127,3 +127,9 @@ For family tree PNG, SVG, SRT and movie files, choose a regular file in a writab
 When a movie requests an SRT, both files are prepared together. A failed movie rename restores the prior subtitle or removes a newly created one. The two renames are separate, so a power loss or simultaneous writer can still leave mismatched files.
 
 Covered entry points include `write_png`, `write_svg`, `write_srt`, `export_mp4`, `export_gif`. Run `python -m pytest -q tests/test_output_commit.py` to exercise interrupted and successful writes.
+
+## Interrupted exports
+
+MP4 writers check frame dimensions and counts before publishing the output. A rendering exception or keyboard interrupt stops the encoder and leaves any existing export in place. Diagnostics go to a temporary file while frames are sent, so a full error pipe cannot block the render. Only the final 2 KiB are included in encoder errors. Allow space on the temporary volume for logs.
+
+The video timeline controls the MP4 length. Short audio is padded with silence. Only the first audio stream is used, even if the input includes cover art or video.
