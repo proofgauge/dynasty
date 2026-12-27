@@ -103,7 +103,7 @@ Modes: `tree`, `timeline`, `split`.
 
 - MP4: H.264, `yuv420p`, via FFmpeg
 - GIF: FFmpeg `palettegen` / `paletteuse`
-- PNG / SVG posters
+- PNG, JPEG and SVG posters
 - Optional SRT captions
 - Self-contained HTML scrubber (`dynasty preview-html`)
 
@@ -120,13 +120,44 @@ python scripts/build_docs.py
 
 MIT © proofgauge
 
-## Replacing an existing export
+## Protecting inputs and replacing exports
 
-For family tree PNG, SVG, SRT and movie files, choose a regular file in a writable directory with enough room for a new copy. The exporter prepares the replacement beside the destination. It only replaces the previous file after a successful write and a nonempty result. An intentionally empty SRT is permitted. Symlinks and directory destinations are rejected for these file outputs. A nonempty file can still contain invalid media.
+Keep the primary export and its optional SRT captions separate from each
+other and from the genealogy, configuration and audio inputs. The CLI rejects collisions
+including hard links, alternate paths to the same file and a subtitle name
+that would replace a source. Choose regular files in writable directories.
+Existing unrelated exports can still be replaced.
 
-When a movie requests an SRT, both files are prepared together. A failed movie rename restores the prior subtitle or removes a newly created one. The two renames are separate, so a power loss or simultaneous writer can still leave mismatched files.
+`load_path` remembers the document path in memory. The path is excluded from
+the document dictionary and HTML preview. If you load inputs yourself, set
+`file` and `config` on `RenderConfig` so the exporters can identify the files.
 
-Covered entry points include `write_png`, `write_svg`, `write_srt`, `export_mp4`, `export_gif`. Run `python -m pytest -q tests/test_output_commit.py` to exercise interrupted and successful writes.
+Posters, videos and HTML previews are prepared beside their destinations.
+Allow space for new files and for a backup of any existing captions. When
+`--export-srt` is used with a movie or poster, both writes must succeed
+before either file is replaced. A failed primary rename triggers an attempt
+to restore the previous captions. A crash or concurrent writer can still
+leave a mismatched pair.
+
+### Matching subtitles to frames
+
+SRT cues follow the same eased timeline as the rendered frames. A cue starts
+on the first frame that reaches its event year and ends at the next cue or
+the end of playback. Events sampled on the same frame share a cue. Events
+outside the rendered years are omitted. A one-frame clip shows the opening
+year. If there are no visible events, the document title is used.
+
+For example, a three-frame movie at 4 fps shows its last frame from
+0.500 through 0.750 seconds, with the end time excluded. The timestamps use
+millisecond precision and the configured frame rate. GIF players may round
+individual frame delays. A supplied year of `0` is preserved and displayed
+as `0`, distinct from `1 BC` and `AD 1`.
+
+The following tests use a fictional family and local temporary files.
+
+```sh
+python -m pytest -q tests/test_export_integrity.py tests/test_output_commit.py
+```
 
 ## Interrupted exports
 

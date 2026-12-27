@@ -12,10 +12,10 @@ import numpy as np
 from PIL import Image
 
 from dynasty._encoder import frame_pipe
-from dynasty._output import staged_output
+from dynasty._output import source_paths, staged_output
 from dynasty.config import RenderConfig
 from dynasty.models import DynastyDoc
-from dynasty.render import render_frame, render_poster
+from dynasty.render import render_frame, year_at
 from dynasty.svg import render_svg
 
 
@@ -32,57 +32,69 @@ def ffmpeg_bin() -> str:
 
 def write_png(image: Image.Image, path: str | Path) -> Path:
     final = Path(path)
-    with staged_output(final) as out:
+    source = getattr(image, "filename", None)
+    with staged_output(final, inputs=(Path(source),) if source else ()) as out:
         image.save(out, format="PNG", optimize=True)
         return final
 
 
 def write_svg(doc: DynastyDoc, cfg: RenderConfig, path: str | Path) -> Path:
     final = Path(path)
-    with staged_output(final) as out:
-        out.write_text(render_svg(doc, cfg), encoding="utf-8")
+    with staged_output(final, inputs=source_paths(doc, cfg)) as out:
+        svg = render_svg(doc, cfg, year=cfg.year)
+        if out.write_text(svg, encoding="utf-8") != len(svg):
+            raise OSError("Incomplete SVG export")
         return final
+
+
+def _event_frame(doc: DynastyDoc, year: int, count: int) -> int:
+    """Find the first sampled frame reaching the year on the eased timeline."""
+    lo, hi = 0, count
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if year_at(doc, mid / max(1, count - 1)) < year:
+            lo = mid + 1
+        else:
+            hi = mid
+    return lo
 
 
 def write_srt(doc: DynastyDoc, cfg: RenderConfig, path: str | Path) -> Path:
     out = Path(path)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    cues: list[tuple[float, float, str]] = []
-    events = sorted(doc.events, key=lambda e: e.year)
-    if not events:
-        events_years = [(doc.start_year, doc.title)]
-    else:
-        events_years = [(e.year, e.title) for e in events]
-    span = max(1, doc.end_year - doc.start_year)
-    for i, (year, title) in enumerate(events_years):
-        start_p = (year - doc.start_year) / span
-        if i + 1 < len(events_years):
-            end_year = events_years[i + 1][0]
-        else:
-            end_year = doc.end_year
-        end_p = (end_year - doc.start_year) / span
-        t0 = max(0.0, start_p) * cfg.duration
-        t1 = max(t0 + 0.4, min(cfg.duration, end_p * cfg.duration))
-        suc = doc.active_succession(year)
-        extra = ""
-        if suc:
-            person = doc.person_map().get(suc.ruler)
-            if person:
-                extra = f" — {person.name}"
-        cues.append((t0, t1, f"{doc.format_year(year)}  {title}{extra}"))
+    cfg.validate()
+    count = _frame_count(cfg)
+    people = doc.person_map()
+    cues: dict[int, list[str]] = {}
+    for event in sorted(doc.events, key=lambda item: item.year):
+        if not doc.start_year <= event.year <= doc.end_year:
+            continue
+        frame = _event_frame(doc, event.year, count)
+        if frame == count:
+            continue
+        succession = doc.active_succession(event.year)
+        ruler = people.get(succession.ruler) if succession else None
+        extra = f" — {ruler.name}" if ruler else ""
+        text = f"{doc.format_year(event.year)}  {event.title}{extra}"
+        cues.setdefault(frame, []).append(text)
+    if not cues:
+        cues[0] = [f"{doc.format_year(doc.start_year)}  {doc.title}"]
 
-    def stamp(seconds: float) -> str:
-        ms = int(round(seconds * 1000))
+    def stamp(frame: int) -> str:
+        ms = int(frame * 1000 // cfg.fps)
         h, rem = divmod(ms, 3_600_000)
         m, rem = divmod(rem, 60_000)
         s, milli = divmod(rem, 1000)
         return f"{h:02d}:{m:02d}:{s:02d},{milli:03d}"
 
     lines: list[str] = []
-    for i, (t0, t1, text) in enumerate(cues, start=1):
-        lines += [str(i), f"{stamp(t0)} --> {stamp(t1)}", text, ""]
-    with staged_output(out, allow_empty=True) as stage:
-        stage.write_text("\n".join(lines), encoding="utf-8")
+    starts = list(cues)
+    for i, first in enumerate(starts, 1):
+        stop = starts[i] if i < len(starts) else count
+        lines += [str(i), f"{stamp(first)} --> {stamp(stop)}", *cues[first], ""]
+    text = "\n".join(lines)
+    with staged_output(out, inputs=source_paths(doc, cfg)) as stage:
+        if stage.write_text(text, encoding="utf-8") != len(text):
+            raise OSError("Incomplete SRT export")
     return out
 
 
@@ -122,8 +134,9 @@ def iter_frames(doc: DynastyDoc, cfg: RenderConfig):
 
 
 def export_mp4(doc: DynastyDoc, cfg: RenderConfig, path: str | Path) -> Path:
+    cfg.validate()
     final = Path(path)
-    with staged_output(final) as out:
+    with staged_output(final, inputs=source_paths(doc, cfg), captions=cfg.export_srt) as out:
         ffmpeg = ffmpeg_bin()
         width, height = cfg.frame_size()
         with tempfile.TemporaryDirectory(prefix="dynasty-") as tmp:
@@ -180,8 +193,9 @@ def export_mp4(doc: DynastyDoc, cfg: RenderConfig, path: str | Path) -> Path:
 
 
 def export_gif(doc: DynastyDoc, cfg: RenderConfig, path: str | Path) -> Path:
+    cfg.validate()
     final = Path(path)
-    with staged_output(final) as out:
+    with staged_output(final, inputs=source_paths(doc, cfg), captions=cfg.export_srt) as out:
         ffmpeg = ffmpeg_bin()
         width, height = cfg.frame_size()
         with tempfile.TemporaryDirectory(prefix="dynasty-gif-") as tmp:
@@ -229,22 +243,27 @@ def export_animation(doc: DynastyDoc, cfg: RenderConfig) -> Path:
     suffix = output.suffix.lower()
     if suffix == ".gif":
         return export_gif(doc, cfg, output)
-    if suffix in {".png", ".jpg", ".jpeg"}:
-        return write_png(render_poster(doc, cfg), output)
-    if suffix == ".svg":
-        return write_svg(doc, cfg, output)
+    if suffix in {".png", ".jpg", ".jpeg", ".svg"}:
+        return export_still(doc, cfg, output)
     if suffix in {".mp4", ".m4v", ""}:
         if suffix == "":
             output = output.with_suffix(".mp4")
-            cfg.output = str(output)
         return export_mp4(doc, cfg, output)
     raise ExportError(f"unsupported output format: {suffix}")
 
 
 def export_still(doc: DynastyDoc, cfg: RenderConfig, path: str | Path) -> Path:
-    out = Path(path)
-    if out.suffix.lower() == ".svg":
-        return write_svg(doc, cfg, out)
-    year = cfg.year if cfg.year is not None else float(doc.end_year)
-    image = render_frame(doc, cfg, year=year)
-    return write_png(image, out)
+    final = Path(path)
+    with staged_output(final, inputs=source_paths(doc, cfg), captions=cfg.export_srt) as out:
+        if out.suffix.lower() == ".svg":
+            write_svg(doc, cfg, out)
+        else:
+            year = cfg.year if cfg.year is not None else float(doc.end_year)
+            image = render_frame(doc, cfg, year=year)
+            if out.suffix.lower() in {".jpg", ".jpeg"}:
+                image.convert("RGB").save(out, format="JPEG", quality=95)
+            else:
+                write_png(image, out)
+        if cfg.export_srt:
+            write_srt(doc, cfg, out.with_suffix(".srt"))
+    return final

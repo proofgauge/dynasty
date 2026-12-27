@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from dynasty._output import source_paths, staged_output
 from dynasty.config import RenderConfig
 from dynasty.models import DynastyDoc
 from dynasty.themes import get_theme
@@ -42,8 +43,10 @@ def build_preview_html(doc: DynastyDoc, cfg: RenderConfig) -> str:
 
 def write_preview_html(doc: DynastyDoc, cfg: RenderConfig, path: str | Path) -> Path:
     out = Path(path)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(build_preview_html(doc, cfg), encoding="utf-8")
+    with staged_output(out, inputs=source_paths(doc, cfg)) as staged:
+        html = build_preview_html(doc, cfg)
+        if staged.write_text(html, encoding="utf-8") != len(html):
+            raise OSError("Incomplete HTML preview")
     return out
 
 
@@ -101,7 +104,7 @@ function formatYear(y) {
   y = Math.round(y);
   if (doc.era === "bce") {
     if (y < 0) return Math.abs(y) + " BC";
-    if (y === 0) return "1 BC";
+    if (y === 0) return "0";
     return "AD " + y;
   }
   return y < 0 ? Math.abs(y) + " BCE" : String(y);
@@ -253,7 +256,8 @@ function draw(year) {
   const regs = regions();
   if (regs.tree) drawTree(layoutTree(regs.tree), year, suc && suc.ruler);
   if (regs.timeline) drawTimeline(regs.timeline, year, suc && suc.ruler);
-  const past = (doc.events || []).filter(e => e.year <= year);
+  const past = (doc.events || []).filter(e => doc.start_year <= e.year && e.year <= year)
+    .sort((a, b) => a.year - b.year);
   document.getElementById("caption").textContent = past.length ? past[past.length-1].title : (doc.subtitle || "");
   document.getElementById("yearLabel").textContent = formatYear(year);
 }

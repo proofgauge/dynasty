@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 from dynasty.config import RenderConfig, load_config_file, merge_config
-from dynasty.export import ExportError, export_animation, export_still, write_srt
+from dynasty.export import ExportError, export_animation, export_still
 from dynasty.html_preview import write_preview_html
 from dynasty.models import DocumentError, list_presets, load_document
 from dynasty.studio import serve
@@ -53,11 +53,14 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command")
 
     preview = sub.add_parser(
-        "preview-html", help="write a self-contained interactive HTML scrubber"
+        "preview-html", help="write a self-contained interactive HTML scrubber",
+        argument_default=argparse.SUPPRESS,
     )
     _add_render_flags(preview)
 
-    poster = sub.add_parser("poster", help="export a static PNG or SVG poster")
+    poster = sub.add_parser(
+        "poster", help="export a static PNG or SVG poster", argument_default=argparse.SUPPRESS
+    )
     _add_render_flags(poster)
     poster.add_argument("--format", choices=["png", "svg"], default=None)
 
@@ -149,8 +152,6 @@ def main(argv: list[str] | None = None) -> int:
             return 0
 
         path = export_animation(doc, cfg)
-        if cfg.export_srt and Path(cfg.output).suffix.lower() in {".png", ".svg"}:
-            write_srt(doc, cfg, Path(cfg.output).with_suffix(".srt"))
         print(path)
         return 0
     except (DocumentError, ExportError, ValueError, OSError) as exc:

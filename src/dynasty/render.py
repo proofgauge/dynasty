@@ -522,10 +522,9 @@ def _draw_scrubber(
 
 
 def _caption(doc: DynastyDoc, year: float) -> str:
-    y = int(round(year))
-    past = [e for e in doc.events if e.year <= y]
+    past = [e for e in doc.events if doc.start_year <= e.year <= year]
     if past:
-        return past[-1].title
+        return max(reversed(past), key=lambda event: event.year).title
     suc = doc.active_succession(year)
     if suc:
         person = doc.person_map().get(suc.ruler)
