@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import tomllib
 from dataclasses import asdict, dataclass, fields
 from pathlib import Path
@@ -41,10 +42,10 @@ class RenderConfig:
             raise ValueError(f"theme must be one of {THEMES}")
         if self.aspect not in ASPECTS:
             raise ValueError(f"aspect must be one of {ASPECTS}")
-        if self.fps < 1 or self.fps > 60:
+        if not math.isfinite(self.fps) or self.fps < 1 or self.fps > 60:
             raise ValueError("fps must be between 1 and 60")
-        if self.duration <= 0:
-            raise ValueError("duration must be positive")
+        if not math.isfinite(self.duration) or self.duration <= 0:
+            raise ValueError("duration must be positive and finite")
         if self.font_scale <= 0:
             raise ValueError("font-scale must be positive")
         if self.grain < 0 or self.grain > 1:

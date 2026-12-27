@@ -103,7 +103,7 @@ Modes: `tree`, `timeline`, `split`.
 
 - MP4: H.264, `yuv420p`, via FFmpeg
 - GIF: FFmpeg `palettegen` / `paletteuse`
-- PNG / SVG posters
+- PNG, JPEG and SVG posters
 - Optional SRT captions
 - Self-contained HTML scrubber (`dynasty preview-html`)
 
@@ -119,3 +119,65 @@ python scripts/build_docs.py
 ## License
 
 MIT © proofgauge
+
+## Protecting inputs and replacing exports
+
+Keep the primary export and its optional SRT captions separate from each
+other and from the genealogy, configuration and audio inputs. The CLI rejects collisions
+including hard links, alternate paths to the same file and a subtitle name
+that would replace a source. Choose regular files in writable directories.
+Existing unrelated exports can still be replaced.
+
+`load_path` remembers the document path in memory. The path is excluded from
+the document dictionary and HTML preview. If you load inputs yourself, set
+`file` and `config` on `RenderConfig` so the exporters can identify the files.
+
+Posters, videos and HTML previews are prepared beside their destinations.
+Allow space for new files and for a backup of any existing captions. When
+`--export-srt` is used with a movie or poster, both writes must succeed
+before either file is replaced. A failed primary rename triggers an attempt
+to restore the previous captions. A crash or concurrent writer can still
+leave a mismatched pair.
+
+### Matching subtitles to frames
+
+SRT cues follow the same eased timeline as the rendered frames. A cue starts
+on the first frame that reaches its event year and ends at the next cue or
+the end of playback. Events sampled on the same frame share a cue. Events
+outside the rendered years are omitted. A one-frame clip shows the opening
+year. If there are no visible events, the document title is used.
+
+For example, a three-frame movie at 4 fps shows its last frame from
+0.500 through 0.750 seconds, with the end time excluded. The timestamps use
+millisecond precision and the configured frame rate. GIF players may round
+individual frame delays. A supplied year of `0` is preserved and displayed
+as `0`, distinct from `1 BC` and `AD 1`.
+
+The following tests use a fictional family and local temporary files.
+
+```sh
+python -m pytest -q tests/test_export_integrity.py tests/test_output_commit.py
+```
+
+## Interrupted exports
+
+MP4 writers check frame dimensions and counts before publishing the output. A rendering exception or keyboard interrupt stops the encoder and leaves any existing export in place. Diagnostics go to a temporary file while frames are sent, so a full error pipe cannot block the render. Only the final 2 KiB are included in encoder errors. Allow space on the temporary volume for logs.
+
+The video timeline controls the MP4 length. Short audio is padded with silence. Only the first audio stream is used, even if the input includes cover art or video.
+
+## Rendering small details
+
+Each theme and frame size uses a stable background seed. Separate Python processes now agree on the grain with the same settings, fonts and dependency versions. Short intervals snap to integer pixels when drawn, and compact timeline lanes scale their padding to avoid inverted bars.
+
+### Encoder time limit
+
+The streaming FFmpeg writer allows 300 seconds for each frame write and
+another 300 seconds for the final flush and encoder exit. Rendering time
+between writes does not consume this allowance. If the encoder stops reading
+or fails to exit in time, the writer stops it and preserves the previous
+output. The error identifies the frame or finalization step.
+
+Set `DYNASTY_ENCODER_TIMEOUT` to a positive number of seconds up to 86400
+before starting the process to change this limit. Slow storage and long
+finalization steps may need a larger allowance. This setting applies to
+the streaming writer only.

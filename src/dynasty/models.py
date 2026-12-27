@@ -124,6 +124,7 @@ class DynastyDoc:
     dynasties: list[DynastyInfo] = field(default_factory=list)
     parallel: list[ParallelDynasty] = field(default_factory=list)
     events: list[Event] = field(default_factory=list)
+    source_path: Path | None = field(default=None, repr=False, compare=False)
 
     def person_map(self) -> dict[str, Person]:
         return {p.id: p for p in self.people}
@@ -134,7 +135,7 @@ class DynastyDoc:
             if y < 0:
                 return f"{abs(y)} BC"
             if y == 0:
-                return "1 BC"
+                return "0"
             return f"AD {y}"
         if y < 0:
             return f"{abs(y)} BCE"
@@ -360,8 +361,12 @@ def parse_document(data: dict[str, Any]) -> DynastyDoc:
         for raw in (data.get("events") or [])
     ]
 
-    start_year = int(data.get("start_year") or min((p.born or 0) for p in people))
-    end_year = int(data.get("end_year") or max((p.died or start_year + 1) for p in people))
+    start_year = _as_int(data.get("start_year"))
+    end_year = _as_int(data.get("end_year"))
+    if start_year is None:
+        start_year = min((p.born for p in people if p.born is not None), default=0)
+    if end_year is None:
+        end_year = max((p.died for p in people if p.died is not None), default=start_year + 1)
     if end_year <= start_year:
         raise DocumentError("end_year must be greater than start_year")
 
@@ -440,7 +445,9 @@ def load_path(path: str | Path) -> DynastyDoc:
         data = json.loads(text)
     else:
         raise DocumentError("genealogy file must be YAML or JSON")
-    return parse_document(data)
+    doc = parse_document(data)
+    doc.source_path = file_path.absolute()
+    return doc
 
 
 def preset_path(preset_id: str) -> Path:
